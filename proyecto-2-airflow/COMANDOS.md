@@ -42,7 +42,7 @@ Todos los comandos se ejecutan desde la carpeta `proyecto-2-airflow/`.
 | 7. Minikube | `kubectl --context=minikube apply -f k8s/airflow-deployment.yaml` | Crear el Deployment `airflow-etl` (1 réplica de `airflow-etl:1.0`). | `deployment.apps/airflow-etl created`. |
 | 7. Minikube | `kubectl --context=minikube rollout status deployment/airflow-etl --timeout=180s` | Esperar a que la réplica pase la `readinessProbe`. | `deployment "airflow-etl" successfully rolled out`. |
 | 7. Minikube | `kubectl --context=minikube get deployment airflow-etl` | Evidencia de 1 réplica lista. | `READY 1/1`, `UP-TO-DATE 1`, `AVAILABLE 1`, `AGE 56s`. Evidencia: `evidencias/07-deployment.txt`. |
-| 7. Minikube | `kubectl --context=minikube port-forward deployment/airflow-etl 8083:8080` (en otra terminal, se deja abierto) | Acceder a la interfaz de Airflow del clúster desde el Mac. Puerto 8083 para no chocar con el 8082 de Compose. | `Forwarding from 127.0.0.1:8083 -> 8080`. |
+| 7. Minikube | `kubectl --context=minikube port-forward deployment/airflow-etl 8083:8080` (en otra terminal, se deja abierto) | Acceder a la interfaz de Airflow del clúster desde el Mac. Puerto 8083 para no chocar con el 8082 de Compose. | Túnel abierto: la interfaz de Airflow del pod responde en `http://localhost:8083` (ver fila siguiente). |
 | 7. Minikube | Abrir `http://localhost:8083/dags` | Que el DAG `etl_productos` está dentro de la imagen y Airflow lo detecta. | `1 Dag`: `etl_productos` (etiqueta `evaluacion`), pausado y sin ejecuciones (*Latest Run* vacío). **No se ejecuta** en Kubernetes porque aquí no hay PostgreSQL. Evidencia: `evidencias/08-dag-minikube.png`. |
 
 Registra los comandos principales en orden. Incluye la ejecución del DAG, la
