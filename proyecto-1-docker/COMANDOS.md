@@ -61,3 +61,56 @@ For more examples and ideas, visit:
 
 **Explicación:** 
 He comprobado con `docker version` qué versión tengo y que Docker está instalado y en marcha, porque aparecen Client y Server. Después he ejecutado `hello-world`: Docker ha creado un contenedor a partir de esa imagen, ha mostrado el mensaje y lo ha borrado al terminar por la opción `--rm`.
+
+### Paso 2: Arrancar PostgreSQL y comprobar que funciona
+
+```
+$ docker run -d --name pg-prueba --env-file proyecto-1-docker/.env -p 5433:5432 postgres:16
+0297f3d595b063cb61499fdc0d4be278fe65184ec4a829c2df9735d94bf134dd
+
+$ docker ps
+CONTAINER ID   IMAGE         STATUS              PORTS                    NAMES
+0297f3d595b0   postgres:16   Up About a minute   0.0.0.0:5433->5432/tcp   pg-prueba
+
+$ docker logs --tail 5 pg-prueba
+(últimas líneas)
+LOG:  database system is ready to accept connections
+```
+
+**Explicación:** He arrancado PostgreSQL en segundo plano. La contraseña se lee de `.env` para no escribirla en el comando. `docker ps` muestra que está en marcha y los logs, que acepta conexiones.
+
+### Paso 3: Crear datos y borrar el contenedor, sin volumen con nombre
+
+```
+$ docker exec -it pg-prueba psql -U alumno -d pruebas
+pruebas=# CREATE TABLE ventas (id INT, producto TEXT);
+pruebas=# INSERT INTO ventas VALUES (1, 'teclado');
+pruebas=# SELECT * FROM ventas;
+ id | producto
+----+----------
+  1 | teclado
+
+$ docker rm -f pg-prueba
+$ docker run -d --name pg-prueba --env-file proyecto-1-docker/.env -p 5433:5432 postgres:16
+$ docker exec -it pg-prueba psql -U alumno -d pruebas -c "SELECT * FROM ventas;"
+ERROR:  relation "ventas" does not exist
+```
+
+**Explicación:** La tabla se perdió porque no existía un volumen con nombre que guardara sus datos. Estaban ligados al primer contenedor y el nuevo empezó vacío.
+
+### Paso 4: Repetir la prueba con un volumen
+
+```
+$ docker rm -f pg-prueba
+$ docker run -d --name pg-prueba --env-file proyecto-1-docker/.env -p 5433:5432 -v pgdata-prueba:/var/lib/postgresql/data postgres:16
+(se crean de nuevo la tabla y el dato)
+
+$ docker rm -f pg-prueba
+$ docker run -d --name pg-prueba --env-file proyecto-1-docker/.env -p 5433:5432 -v pgdata-prueba:/var/lib/postgresql/data postgres:16
+$ docker exec -it pg-prueba psql -U alumno -d pruebas -c "SELECT * FROM ventas;"
+ id | producto
+----+----------
+  1 | teclado
+```
+
+**Explicación:** Esta vez los datos se conservaron porque estaban en el volumen `pgdata-prueba`, que existe aparte del contenedor. Al borrar el contenedor, el volumen permanece y el nuevo se conecta a él.
