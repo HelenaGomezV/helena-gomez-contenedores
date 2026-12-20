@@ -32,6 +32,9 @@ Todos los comandos se ejecutan desde la carpeta `proyecto-2-airflow/`.
 | 5. Persistencia | `docker volume ls` | Que el volumen sigue existiendo sin contenedores. | Aparece `local     proyecto-2-airflow_postgres_data`. |
 | 5. Persistencia | `docker compose up -d` | Crear contenedores nuevos reutilizando el volumen. | `Network ... Created`, `postgres-1 Healthy`, `airflow-1 Started`. **No** aparece `Volume ... Created`: se reutiliza el volumen existente. |
 | 5. Persistencia | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Que los datos siguen tras `down` + `up -d`. | **9 filas**, las mismas que antes de reiniciar (ids 1-9). Los datos persisten porque están en el volumen con nombre `postgres_data`, no dentro del contenedor. |
+| 6. Imagen | Completar `Dockerfile` con `COPY dags/etl_productos.py /opt/airflow/dags/etl_productos.py` y `COPY data/productos.csv /opt/airflow/data/productos.csv` | Meter el DAG y el CSV dentro de la imagen, sin depender de montar carpetas. | Dockerfile con `FROM apache/airflow:3.3.1-python3.14` y los dos `COPY`. |
+| 6. Imagen | `docker build -t airflow-etl:1.0 .` | Construir la imagen propia. | `FINISHED` en 0,5 s. 3 pasos: `[1/3] FROM ...`, `[2/3] COPY dags/etl_productos.py ...`, `[3/3] COPY data/productos.csv ...`. Contexto enviado: 2,64 kB (solo el DAG y el CSV, por `.dockerignore`). `naming to docker.io/library/airflow-etl:1.0`. |
+| 6. Imagen | `docker run --rm --entrypoint ls airflow-etl:1.0 /opt/airflow/dags/etl_productos.py /opt/airflow/data/productos.csv` | Que los dos archivos están dentro de la imagen, sin montar carpetas (sin `-v`). | `ls` encuentra los dos: `/opt/airflow/dags/etl_productos.py` y `/opt/airflow/data/productos.csv`. Evidencia: `evidencias/06-imagen.txt`. |
 
 Registra los comandos principales en orden. Incluye la ejecución del DAG, la
 consulta a PostgreSQL, la prueba de persistencia, la construcción de la imagen
