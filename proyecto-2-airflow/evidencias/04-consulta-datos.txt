@@ -1,0 +1,37 @@
+# Evidencia 4: consulta de datos en PostgreSQL
+# Ejecutado desde proyecto-2-airflow/ el 2026-12-20
+
+## Tras la primera ejecución correcta del DAG (18:09 UTC)
+
+$ docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"
+ id |  nombre  | precio_con_iva
+----+----------+----------------
+  1 | TECLADO  |          24.20
+  2 | RATON    |          12.10
+  3 | PANTALLA |         121.00
+
+## Tras repetir el DAG (ejecuciones de 18:13:22 y 18:13:30 UTC)
+
+$ docker compose exec airflow airflow dags list-runs etl_productos
+run_id                                     state
+manual__2026-12-20T18:13:30.346430+00:00   success
+manual__2026-12-20T18:13:22.432643+00:00   success
+manual__2026-12-20T18:09:02.403361+00:00   success
+manual__2026-12-20T18:01:20.475494+00:00   failed
+
+$ docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"
+ id |  nombre  | precio_con_iva
+----+----------+----------------
+  1 | TECLADO  |          24.20
+  2 | RATON    |          12.10
+  3 | PANTALLA |         121.00
+  4 | TECLADO  |          24.20
+  5 | RATON    |          12.10
+  6 | PANTALLA |         121.00
+  7 | TECLADO  |          24.20
+  8 | RATON    |          12.10
+  9 | PANTALLA |         121.00
+(9 rows)
+
+# 3 ejecuciones correctas x 3 filas = 9 filas. Cada ejecución añade filas (INSERT),
+# por lo que el DAG no es idempotente.

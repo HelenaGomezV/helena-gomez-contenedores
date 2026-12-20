@@ -1,0 +1,35 @@
+# Evidencia 5: persistencia tras reiniciar Compose
+# Ejecutado desde proyecto-2-airflow/ el 2026-12-20
+# Antes de reiniciar: 9 filas en la tabla productos.
+
+$ docker compose down
+[+] Running 3/3
+ ✔ Container proyecto-2-airflow-airflow-1   Removed
+ ✔ Container proyecto-2-airflow-postgres-1  Removed
+ ✔ Network proyecto-2-airflow_default       Removed
+
+$ docker volume ls        (fragmento)
+local     proyecto-2-airflow_postgres_data
+
+$ docker compose up -d
+[+] Running 3/3
+ ✔ Network proyecto-2-airflow_default       Created
+ ✔ Container proyecto-2-airflow-postgres-1  Healthy
+ ✔ Container proyecto-2-airflow-airflow-1   Started
+# No aparece "Volume ... Created": se reutiliza el volumen existente.
+
+$ docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"
+ id |  nombre  | precio_con_iva
+----+----------+----------------
+  1 | TECLADO  |          24.20
+  2 | RATON    |          12.10
+  3 | PANTALLA |         121.00
+  4 | TECLADO  |          24.20
+  5 | RATON    |          12.10
+  6 | PANTALLA |         121.00
+  7 | TECLADO  |          24.20
+  8 | RATON    |          12.10
+  9 | PANTALLA |         121.00
+(9 rows)
+
+# Después de reiniciar: las mismas 9 filas. Los datos persisten en el volumen.
