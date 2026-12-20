@@ -1,0 +1,15 @@
+# Evidencia 7: Deployment de Airflow en Minikube
+# Ejecutado desde proyecto-2-airflow/ el 2026-12-20
+
+$ minikube image ls | grep airflow-etl
+docker.io/library/airflow-etl:1.0
+
+$ kubectl --context=minikube apply -f k8s/airflow-deployment.yaml
+deployment.apps/airflow-etl created
+
+$ kubectl --context=minikube rollout status deployment/airflow-etl --timeout=180s
+deployment "airflow-etl" successfully rolled out
+
+$ kubectl --context=minikube get deployment airflow-etl
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+airflow-etl   1/1     1            1           56s
